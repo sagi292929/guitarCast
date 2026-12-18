@@ -1,4 +1,6 @@
 .venv/
+.venv-essentia/
+.venv-basic-pitch/
 __pycache__/
 *.py[cod]
 .idea/
