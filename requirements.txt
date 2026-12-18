@@ -1,0 +1,4 @@
+aubio
+librosa
+essentia; sys_platform != "win32"
+torchaudio
