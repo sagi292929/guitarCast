@@ -3,26 +3,25 @@
 """Detect note onsets and estimate pitches in an audio file with librosa."""
 
 import argparse
-from dataclasses import dataclass
 from pathlib import Path
+import sys
 
 import librosa
 import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if __package__ in (None, ""):
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from Generics.detected_note import DetectedNote
+from config import default_audio_path
+
+
 SAMPLE_RATE = 22050
 HOP_LENGTH = 512
 ATTACK_SKIP_SECONDS = 0.08
 MIN_AUDIBLE_SECONDS = 0.12
-
-
-@dataclass
-class DetectedNote:
-    start: float
-    end: float
-    note: str
-    octave_number: int
 
 
 def analyze_audio(input_path, min_rms_db=-22.0):
@@ -84,8 +83,7 @@ def main():
         "input_file",
         nargs="?",
         type=Path,
-        default=PROJECT_ROOT / "Audio3.wav",
-        help="audio file to analyze (default: Audio3.wav in the project root)",
+        help="audio file to analyze (default: configured WAV in AudioFiles)",
     )
     parser.add_argument(
         "--min-rms-db",
@@ -94,7 +92,7 @@ def main():
         help="minimum frame RMS in dB relative to the recording's loudest frame (default: -22)",
     )
     args = parser.parse_args()
-    input_path = args.input_file.resolve()
+    input_path = (args.input_file if args.input_file is not None else default_audio_path()).resolve()
 
     if not input_path.is_file():
         parser.error(f"input file does not exist: {input_path}")

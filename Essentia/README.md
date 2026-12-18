@@ -1,6 +1,8 @@
 # Essentia analysis
 
-The script estimates BPM and musical key. Optionally, it uses MusicExtractor
+The scripts use the WAV named by `audio_file_name` in the root `config.py`
+(`AudioFiles/Audio3.wav` initially) unless an input path is provided.
+The analysis script estimates BPM and musical key. Optionally, it uses MusicExtractor
 to save aggregate audio features to JSON. These are track-level estimates,
 not transcription of simultaneous guitar notes.
 
@@ -26,7 +28,7 @@ python3.14 -m venv .venv-essentia
 To analyze a different file and save its metadata:
 
 ```bash
-.venv-essentia/bin/python Essentia/analyze_essentia.py Audio3.wav --json Essentia/analysis.json
+.venv-essentia/bin/python Essentia/analyze_essentia.py AudioFiles/Audio3.wav --json Essentia/analysis.json
 ```
 
 The JSON output path must not already exist. BPM, key, and danceability can be
@@ -38,11 +40,11 @@ predictions.
 
 `analyze_multipitch.py` estimates overlapping notes with Essentia's
 `MultiPitchMelodia` or `MultiPitchKlapuri`. From PowerShell, analyze
-`Audio3.wav` (the default) with:
+the configured WAV with:
 
 ```powershell
 wsl.exe -d Ubuntu -- .venv-essentia/bin/python Essentia/analyze_multipitch.py
-wsl.exe -d Ubuntu -- .venv-essentia/bin/python Essentia/analyze_multipitch.py Audio3.wav --method klapuri
+wsl.exe -d Ubuntu -- .venv-essentia/bin/python Essentia/analyze_multipitch.py AudioFiles/Audio3.wav --method klapuri
 ```
 
 The output is a list of notes with start and end times in seconds; overlapping

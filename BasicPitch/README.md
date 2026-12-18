@@ -6,7 +6,8 @@ Run the transcription script from PowerShell in the project directory:
 .\.venv-basic-pitch\Scripts\python.exe BasicPitch\analyze_basic_pitch.py
 ```
 
-By default it analyzes `Audio3.wav`. To use another file:
+By default it analyzes the WAV named by `audio_file_name` in the root
+`config.py` (`AudioFiles\Audio3.wav` initially). To use another file:
 
 ```powershell
 .\.venv-basic-pitch\Scripts\python.exe BasicPitch\analyze_basic_pitch.py Intro.wav
@@ -14,6 +15,12 @@ By default it analyzes `Audio3.wav`. To use another file:
 
 The script prints a list of estimated notes. Overlapping time ranges indicate
 simultaneous notes. Estimates may include missed or extra notes.
+Each note's `amplitude` is Basic Pitch's model-derived value (between 0 and 1),
+not calibrated loudness. The script keeps only notes with amplitude strictly
+greater than 0.55; this can also remove genuine quieter notes.
+The shared `Generics.detected_note.DetectedNote` type
+also serves the Librosa and Essentia analyzers; they report `amplitude=None`
+because they do not estimate the same per-note value.
 
 To recreate the environment, use Python 3.11:
 

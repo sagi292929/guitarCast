@@ -3,26 +3,25 @@
 """Estimate overlapping notes using Essentia's multipitch algorithms."""
 
 import argparse
-from dataclasses import dataclass
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if __package__ in (None, ""):
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from Generics.detected_note import DetectedNote
+from config import default_audio_path
+
+
 SAMPLE_RATE = 44100
 FRAME_SIZE = 2048
 HOP_SIZE = 512
 PITCH_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-
-
-@dataclass
-class DetectedNote:
-    start: float
-    end: float
-    note: str
-    octave_number: int
 
 
 def pitches_to_notes(pitch_frames, duration, min_duration=0.1, max_gap=0.05):
@@ -128,8 +127,7 @@ def main():
         "input_file",
         nargs="?",
         type=Path,
-        default=PROJECT_ROOT / "Audio3.wav",
-        help="audio file to analyze (default: Audio3.wav in the project root)",
+        help="audio file to analyze (default: configured WAV in AudioFiles)",
     )
     parser.add_argument(
         "--method",
@@ -144,7 +142,7 @@ def main():
         help="minimum frame RMS in dB relative to the loudest frame (default: -35)",
     )
     args = parser.parse_args()
-    input_path = args.input_file.resolve()
+    input_path = (args.input_file if args.input_file is not None else default_audio_path()).resolve()
     if not input_path.is_file():
         parser.error(f"input file does not exist: {input_path}")
     if not math.isfinite(args.min_rms_db) or args.min_rms_db > 0:

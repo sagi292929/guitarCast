@@ -4,9 +4,14 @@
 
 import argparse
 from pathlib import Path
+import sys
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if __package__ in (None, ""):
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from config import default_audio_path
 
 
 def analyze_audio(input_path, output_path=None):
@@ -54,8 +59,7 @@ def main():
         "input_file",
         nargs="?",
         type=Path,
-        default=PROJECT_ROOT / "Intro.wav",
-        help="audio file to analyze (default: Intro.wav in the project root)",
+        help="audio file to analyze (default: configured WAV in AudioFiles)",
     )
     parser.add_argument(
         "--json",
@@ -64,7 +68,7 @@ def main():
         help="also run MusicExtractor and save its aggregate features as JSON",
     )
     args = parser.parse_args()
-    input_path = args.input_file.resolve()
+    input_path = (args.input_file if args.input_file is not None else default_audio_path()).resolve()
     output_path = args.json.resolve() if args.json is not None else None
     if not input_path.is_file():
         parser.error(f"input file does not exist: {input_path}")
