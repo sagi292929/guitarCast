@@ -10,12 +10,13 @@ import librosa
 import numpy as np
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if __package__ in (None, ""):
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from Generics.detected_note import DetectedNote
+from Generics.detected_audio_event import DetectedAudioEvent
 from config import default_audio_path
+from Reporter.reporter import report_notes
 
 
 SAMPLE_RATE = 22050
@@ -46,7 +47,7 @@ def analyze_audio(input_path, min_rms_db=-22.0):
     rms_threshold = float(np.max(rms)) * 10 ** (min_rms_db / 20)
     min_frames = int(np.ceil(MIN_AUDIBLE_SECONDS * sr / HOP_LENGTH))
 
-    notes: list[DetectedNote] = []
+    notes: list[DetectedAudioEvent] = []
     for i, start in enumerate(onset_times):
         end = onset_times[i + 1] if i + 1 < len(onset_times) else len(y) / sr
         mask = (
@@ -59,18 +60,13 @@ def analyze_audio(input_path, min_rms_db=-22.0):
         if segment.size >= min_frames:
             midi = int(np.round(librosa.hz_to_midi(np.median(segment))))
             notes.append(
-                DetectedNote(
+                DetectedAudioEvent(
                     start=round(float(start), 3),
                     end=round(float(end), 3),
                     note=librosa.midi_to_note(midi, octave=False),
                     octave_number=(midi // 12) - 1,
                 )
             )
-
-    print(f"Input: {input_path}")
-    print(f"Sample rate: {sr} Hz (mono)")
-    print(f"Detected notes: {len(notes)}")
-    print(notes)
 
     return notes
 
@@ -91,6 +87,7 @@ def main():
         default=-22.0,
         help="minimum frame RMS in dB relative to the recording's loudest frame (default: -22)",
     )
+    parser.add_argument("--report-run-id", help=argparse.SUPPRESS)
     args = parser.parse_args()
     input_path = (args.input_file if args.input_file is not None else default_audio_path()).resolve()
 
@@ -99,7 +96,8 @@ def main():
     if not np.isfinite(args.min_rms_db) or args.min_rms_db > 0:
         parser.error("--min-rms-db must be a finite number no greater than 0")
 
-    analyze_audio(input_path, min_rms_db=args.min_rms_db)
+    notes = analyze_audio(input_path, min_rms_db=args.min_rms_db)
+    report_notes("Librosa", notes, input_path, run_id=args.report_run_id)
 
 
 if __name__ == "__main__":

@@ -3,5 +3,6 @@
 .venv-basic-pitch/
 __pycache__/
 *.py[cod]
+*.log
 .idea/
 Audio/filtered_*.wav
